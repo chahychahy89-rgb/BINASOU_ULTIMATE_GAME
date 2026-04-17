@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BINASOU HERO ULTIMATE</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; font-family: sans-serif; touch-action: manipulation; }
+        canvas { display: block; filter: drop-shadow(0 0 10px #f1c40f); }
+        .menu { position: fixed; inset: 0; background: radial-gradient(circle, #222, #000); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; color: #f1c40f; }
+        .btn { padding: 15px 50px; font-size: 24px; background: #f1c40f; border: none; border-radius: 50px; cursor: pointer; font-weight: bold; box-shadow: 0 0 20px #f1c40f; transition: 0.2s; }
+        .btn:active { transform: scale(0.9); }
+        .hud { position: fixed; top: 20px; width: 100%; display: flex; justify-content: space-around; color: #fff; font-size: 20px; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <div id="m" class="menu">
+        <h1 style="font-size: 4em; margin: 0;">BINASOU</h1>
+        <p style="color: #fff; margin-bottom: 30px;">نسخة المحترفين 2026</p>
+        <button class="btn" onclick="go()">إبدأ اللعب 🎮</button>
+    </div>
+    <div class="hud">
+        <div>🔥 سكور: <span id="s">0</span></div>
+        <div>🚀 ليفل: <span id="l">1</span></div>
+    </div>
+    <canvas id="c"></canvas>
+    <script>
+        const tg = window.Telegram.WebApp; tg.expand();
+        const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+        const jumpSnd = new Audio('https://www.soundjay.com/buttons/sounds/button-21.mp3');
+        let play = false, score = 0, level = 1, obs = [];
+        const hero = { x: 50, y: 0, w: 45, h: 65, dy: 0, j: -17, g: 0.9, onG: false };
+
+        function go() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            document.getElementById('m').style.display = 'none'; play = true; loop();
+        }
+
+        function loop() {
+            if (!play) return;
+            ctx.fillStyle = "#000"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const gy = canvas.height - 80;
+            ctx.fillStyle = "#111"; ctx.fillRect(0, gy, canvas.width, 80);
+            ctx.fillStyle = "#f1c40f"; ctx.fillRect(0, gy, canvas.width, 3);
+            
+            hero.dy += hero.g; hero.y += hero.dy;
+            if (hero.y > gy - hero.h) { hero.y = gy - hero.h; hero.dy = 0; hero.onG = true; }
+            
+            ctx.fillStyle = "#f1c40f"; ctx.shadowBlur = 15; ctx.shadowColor = "#f1c40f";
+            ctx.fillRect(hero.x, hero.y, hero.w, hero.h); ctx.shadowBlur = 0;
+
+            if (Math.random() < 0.02) obs.push({ x: canvas.width, w: 35, h: 50 });
+            obs.forEach((o, i) => {
+                o.x -= (7 + level); ctx.fillStyle = "#ff4d4d"; ctx.fillRect(o.x, gy - o.h, o.w, o.h);
+                if (hero.x < o.x + o.w && hero.x + hero.w > o.x && hero.y + hero.h > gy - o.h) {
+                    tg.HapticFeedback.notificationOccurred('error'); location.reload();
+                }
+                if (o.x < -o.w) { obs.splice(i, 1); score++; document.getElementById('s').innerText = score; 
+                if(score%10===0) { level++; document.getElementById('l').innerText = level; }}
+            });
+            requestAnimationFrame(loop);
+        }
+        const jump = () => { if(hero.onG && play) { hero.dy = hero.j; hero.onG = false; jumpSnd.play(); }};
+        window.addEventListener('touchstart', jump); window.addEventListener('mousedown', jump);
+    </script>
+</body>
+</html>
